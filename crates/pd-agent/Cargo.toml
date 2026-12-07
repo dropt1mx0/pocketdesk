@@ -1,0 +1,40 @@
+[package]
+name = "pd-agent"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+axum-server.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+clap.workspace = true
+ed25519-dalek.workspace = true
+futures-util.workspace = true
+hex.workspace = true
+libc.workspace = true
+pd-crypto = { path = "../pd-crypto" }
+pd-hal = { path = "../pd-hal" }
+pd-protocol = { path = "../pd-protocol" }
+portable-pty.workspace = true
+rand.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+str0m.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+hkdf.workspace = true
+hmac.workspace = true
+tokio-tungstenite = { workspace = true, features = ["rustls-tls-webpki-roots"] }
+rustls-pki-types = "1.10"
+x25519-dalek.workspace = true

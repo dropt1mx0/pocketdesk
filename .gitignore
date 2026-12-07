@@ -1,0 +1,29 @@
+# Rust build artifacts
+/target/
+**/target/
+
+# Node / PWA build artifacts
+client/node_modules/
+client/dist/
+client/.vite/
+*.tsbuildinfo
+
+# PocketDesk local runtime secrets, keystores, logs & sockets (NEVER commit!)
+*.enc
+*.seal
+*.pem
+*.key
+*.crt
+audit.jsonl
+control.sock
+control.port
+.pocketdesk/
+data/
+
+# Environment & OS files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

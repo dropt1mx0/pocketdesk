@@ -1,0 +1,56 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/pd-protocol",
+    "crates/pd-crypto",
+    "crates/pd-hal",
+    "crates/pd-agent",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["PocketDesk Engineers"]
+
+[workspace.dependencies]
+anyhow = "1.0"
+base64 = "0.22"
+bytes = "1.10"
+chacha20poly1305 = "0.10"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive"] }
+ed25519-dalek = { version = "2.1", features = ["rand_core", "pkcs8"] }
+futures-util = "0.3"
+hex = "0.4"
+hkdf = "0.12"
+hmac = "0.12"
+subtle = "2.6"
+portable-pty = "0.9"
+qrcode = "0.14"
+rand = "0.8"
+rcgen = "0.13"
+rustls = { version = "0.23", features = ["ring"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
+sysinfo = "0.31"
+thiserror = "2.0"
+tokio = { version = "1.44", features = ["full"] }
+tokio-rustls = "0.26"
+tokio-tungstenite = "0.26"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+uuid = { version = "1.16", features = ["v4", "serde"] }
+x25519-dalek = { version = "2.0", features = ["static_secrets"] }
+axum = { version = "0.8", features = ["ws"] }
+axum-server = { version = "0.7", features = ["tls-rustls"] }
+tower-http = { version = "0.6", features = ["fs", "trace"] }
+evdev = "0.12"
+arboard = "3.7"
+ashpd = { version = "0.12", default-features = false, features = ["tokio"] }
+zbus = { version = "5.5", default-features = false, features = ["tokio"] }
+argon2 = "0.5"
+zeroize = { version = "1.8", features = ["derive"] }
+libc = "0.2"

@@ -1,0 +1,24 @@
+[Unit]
+Description=PocketDesk Zero-Trust Remote Access & Management Daemon
+After=network-online.target systemd-logind.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/pocketdesk-agent --daemon --data-dir /var/lib/pocketdesk
+Restart=always
+RestartSec=3
+# Allows binding privileged ports if configured while minimizing ambient privileges
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_SYS_TTY_CONFIG
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+SupplementaryGroups=input video render audio
+StateDirectory=pocketdesk
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/pocketdesk /dev/uinput
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
