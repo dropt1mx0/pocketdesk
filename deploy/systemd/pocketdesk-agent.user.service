@@ -1,0 +1,14 @@
+[Unit]
+Description=PocketDesk Zero-Trust Remote Access Agent (User Graphical Session)
+After=graphical-session.target
+
+[Service]
+Type=simple
+# Replace <TAILSCALE_IP> with your Tailscale IPv4 (from `tailscale ip -4`),
+# or replace `--public-url ...` with `--cloudflare` for a temporary Quick Tunnel.
+ExecStart=/usr/local/bin/pocketdesk-agent --client-dist /usr/local/share/pocketdesk/client-dist --public-url https://<TAILSCALE_IP>:8443 --port 8443
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,23 +1,43 @@
+<div align="center">
+
 # PocketDesk
 
-Cross-platform, Zero-Trust Remote Access & Management (RMM) system for controlling your **Linux**, **macOS**, or **Windows** laptop/PC from any smartphone browser (PWA) — over local Wi-Fi or anywhere over 4G/5G via Cloudflare Tunnel.
+**Cross-platform, Zero-Trust Remote Access & Management (RMM) from any smartphone browser.**  
+Turn your **Linux**, **macOS**, or **Windows** laptop/PC into a private 24/7 workstation reachable over local Wi-Fi, **Tailscale** (direct P2P without a VPS or domain), or **Cloudflare Tunnel**.
 
-## Key Features
+![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows-blue?style=flat-square)
+![Backend](https://img.shields.io/badge/agent-Rust%20(Axum%20%2B%20str0m)-orange?style=flat-square)
+![Frontend](https://img.shields.io/badge/client-React%20%2B%20TypeScript%20PWA-61dafb?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green?style=flat-square)
 
-- **Direct Screen Touch + Zoom + Trackpad**:
-  - Control directly on the live desktop stream (`Touch` mode: tap to click, long-press or 2-finger tap for right click, double-tap+hold or `Drag` to drag, 2-finger pinch to zoom up to `3.5×`, 2-finger swipe to scroll, fullscreen mode `⛶`).
-  - Switchable `Trackpad` mode with acceleration and thumb mouse buttons.
-- **Persistent Mobile Terminal (`xterm.js` + `portable-pty`)**:
-  - Live mobile IME keyboard bar (works with Android Gboard / iOS keyboards in English, Cyrillic/Russian, and UTF-8), `IUTF8` PTY support, `256 KiB` scrollback replay across Wi-Fi ↔ LTE handovers.
-- **One-Scan Zero-Trust QR Pairing**:
-  - Scan the terminal QR code with your phone's native camera app — opens the web cockpit and completes `X25519 + Ed25519 + PIN` pairing automatically with zero manual typing.
-  - Encrypted at-rest keystore (`ChaCha20-Poly1305` + `Argon2id`), mutual `Ed25519` challenge-response, SPKI certificate pinning, sliding-window rate limiter, and append-only `audit.jsonl`.
-- **Host Keyboard Layout Switcher & Unicode Input**:
-  - Live `🌐 RU / US / UA` indicator & one-tap layout switcher (`Super+Space` on Linux/Windows, `Ctrl+Space` on macOS).
-- **Anywhere Access (Wi-Fi ↔ 4G/5G)**:
-  - Built-in `--cloudflare` Quick Tunnel flag (`trycloudflare.com`) or `--public-url` for permanent named tunnels, with automatic multi-endpoint failover and `WebCodecs` H.264 over `WSS` when carrier NAT blocks WebRTC UDP.
-- **Non-Blocking Chunked File Explorer & System Controls**:
-  - Strict 4-tier QoS multiplexer (`P0` Input > `P1` PTY/Video > `P2` Telemetry > `P3` 64 KiB SHA-256 verified file chunks), live CPU/RAM/thermal/battery telemetry, WakeLock, volume, lock screen, and Wake-on-LAN.
+[Quick Start](#quick-start) · [24/7 Server Mode (No VPS)](#247-server-mode-no-vps-needed) · [Platform Matrix](#platform-matrix) · [Hosting Guide (RU)](docs/HOSTING_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md)
+
+</div>
+
+---
+
+## Why PocketDesk?
+
+Most remote-desktop tools either depend on third-party cloud relays, lack a real mobile terminal, or freeze input while transferring files. **PocketDesk** runs directly on your machine as a lightweight Rust daemon and serves a mobile-first **PWA cockpit** with strict QoS isolation and end-to-end cryptographic device authentication.
+
+### Key Features
+
+- **Direct Screen Touch + Zoom + Trackpad**
+  - **Touch mode:** tap to click, long-press or 2-finger tap to right-click, double-tap+hold or `Drag` toggle to drag, 2-finger pinch-to-zoom up to `3.5×`, 2-finger scroll, and fullscreen `⛶`.
+  - **Trackpad mode:** relative cursor acceleration and thumb mouse buttons.
+- **Persistent Mobile Terminal (`xterm.js` + `portable-pty`)**
+  - Mobile IME helper bar for Android Gboard / iOS keyboards (Latin, Cyrillic, UTF-8), `IUTF8` PTY mode, and a `256 KiB` scrollback ring buffer that survives Wi-Fi ↔ 4G/5G handovers.
+- **One-Scan Zero-Trust QR Pairing (`X25519 + Ed25519 + PIN`)**
+  - Scan the terminal QR code with your phone's camera to open the PWA and complete pairing automatically — no static passwords or manual IP typing.
+  - At-rest encrypted keystore (`ChaCha20-Poly1305` + `Argon2id` + `0600` permissions), mutual `Ed25519` challenge-response, `SPKI` certificate pinning, sliding-window rate limiter, and append-only `audit.jsonl`.
+- **Host Keyboard Layout Switcher & Unicode Input**
+  - Live `🌐 RU / US / UA` indicator and one-tap layout switcher (`Super+Space` on Linux/Windows, `Ctrl+Space` on macOS).
+- **Anywhere Access (Wi-Fi ↔ 4G/5G)**
+  - **Tailscale P2P:** direct WireGuard UDP + WebRTC with lowest latency, zero VPS, and zero domain required.
+  - **Cloudflare Quick Tunnel (`--cloudflare`):** instant HTTPS `*.trycloudflare.com` endpoint with automatic `WebCodecs` H.264 over `WSS` fallback when carrier NAT blocks UDP.
+  - **Cloudflare Named Tunnel / Custom VPS (`--public-url`):** permanent HTTPS domain support.
+- **Non-Blocking 4-Tier QoS Multiplexer & System Controls**
+  - `P0` Input > `P1` PTY / Video > `P2` 1 Hz Telemetry (CPU/RAM/thermal/battery) > `P3` 64 KiB SHA-256 verified file chunks. Includes WakeLock (`systemd-inhibit` / `caffeinate` / `SetThreadExecutionState`), volume, lock screen, and Wake-on-LAN.
 
 ---
 
@@ -35,47 +55,112 @@ Cross-platform, Zero-Trust Remote Access & Management (RMM) system for controlli
 
 ### 1. Prerequisites
 
-- **All platforms**: [Rust toolchain](https://rustup.rs/), [Node.js](https://nodejs.org/) (18+), and optionally [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) for access outside Wi-Fi.
-- **Linux**: Python 3 + PyGObject + GStreamer (`python3-gi`, `gstreamer1.0-plugins-ugly` or `vaapi`, `pipewire`), `libxcb` / `pkg-config`.
-- **macOS**: `brew install ffmpeg cloudflared` (grant **Screen Recording** & **Accessibility** permissions to your terminal / binary in *System Settings → Privacy & Security*).
-- **Windows**: Install `ffmpeg` (e.g. `winget install Gyan.FFmpeg`) and optionally `cloudflared` (`winget install Cloudflare.cloudflared`), ensuring both are in `PATH`.
+- **All platforms:** [Rust toolchain](https://rustup.rs/), [Node.js](https://nodejs.org/) (18+), and optionally [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) or [Tailscale](https://tailscale.com/).
+- **Linux (Ubuntu/Debian):**
+  ```bash
+  sudo apt update
+  sudo apt install -y python3-gi gir1.2-gst-plugins-base-1.0 gir1.2-gstreamer-1.0 \
+    gstreamer1.0-plugins-good gstreamer1.0-plugins-ugly gstreamer1.0-pipewire pkg-config
+  ```
+- **macOS:**
+  ```bash
+  brew install ffmpeg cloudflared
+  ```
+  *(Grant **Screen Recording** & **Accessibility** permissions to your terminal / binary in System Settings → Privacy & Security.)*
+- **Windows:**
+  ```powershell
+  winget install Gyan.FFmpeg
+  winget install Cloudflare.cloudflared
+  ```
 
-### 2. Build the Mobile PWA Client
+### 2. Build the Mobile PWA & Host Agent
 
 ```bash
+git clone https://github.com/dropt1mx0/pocketdesk.git
+cd pocketdesk
+
+# Build the React PWA client
 cd client
 npm install
 npm run build
 cd ..
+
+# Build the Rust host daemon
+cargo build --release -p pd-agent
 ```
 
-### 3. Run the Host Agent
+### 3. Run the Agent
 
 **Local Wi-Fi only:**
 ```bash
 cargo run --release -p pd-agent -- --pair-on-start --port 8443
 ```
 
-**Anywhere (Wi-Fi + 4G/5G via Cloudflare Quick Tunnel, no domain needed):**
+**Anywhere over 4G/5G without a domain (Cloudflare Quick Tunnel):**
 ```bash
 cargo run --release -p pd-agent -- --pair-on-start --cloudflare --port 8443
 ```
 
-Scan the printed QR code with your phone camera! To generate a fresh pairing QR while the agent is already running:
+**Permanent P2P over Tailscale:**
 ```bash
-cargo run --release -p pd-agent -- pair
+cargo run --release -p pd-agent -- --pair-on-start --public-url "https://$(tailscale ip -4):8443" --port 8443
 ```
+
+Scan the printed QR code with your phone's camera (or open the printed `Auto-Link`).
 
 ---
 
-## Detailed Server & Always-On Hosting Guide
+## 24/7 Server Mode (No VPS Needed)
 
-See **[`docs/HOSTING_GUIDE.md`](docs/HOSTING_GUIDE.md)** for full step-by-step instructions (in Russian & English) on:
-- Setting up a permanent custom domain with **Cloudflare Named Tunnel** (`https://desk.yourdomain.com`)
-- Running 24/7 as a background service on **Linux (`systemd`)**, **macOS (`LaunchAgent`)**, and **Windows (`Task Scheduler` / Service)**
-- Hosting through your own **VPS / WireGuard / Tailscale**
-- Security checklist before publishing or exposing to the internet
+You can turn an old laptop into an always-on personal server in minutes using **Tailscale** + **`systemd --user`** (on Linux Wayland) and lid-close protection — no VPS, port forwarding, or custom domain required:
 
-## Architecture
+```bash
+# 1. Install Tailscale on laptop & phone, then grab your static Tailscale IPv4
+tailscale ip -4
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the wire protocol, QoS multiplexer, and Zero-Trust cryptography specification.
+# 2. Install binary, PWA assets, and /dev/uinput udev rule
+sudo cp target/release/pd-agent /usr/local/bin/pocketdesk-agent
+sudo mkdir -p /usr/local/share/pocketdesk
+sudo cp -r client/dist /usr/local/share/pocketdesk/client-dist
+sudo cp deploy/systemd/99-pocketdesk-uinput.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger
+sudo usermod -aG input,video,render "$USER"
+
+# 3. Enable user-session autostart (Wayland-compatible)
+mkdir -p ~/.config/systemd/user
+cp deploy/systemd/pocketdesk-agent.user.service ~/.config/systemd/user/pocketdesk-agent.service
+sed -i "s/<TAILSCALE_IP>/$(tailscale ip -4)/g" ~/.config/systemd/user/pocketdesk-agent.service
+systemctl --user daemon-reload
+systemctl --user enable --now pocketdesk-agent
+
+# 4. Pair your phone
+pocketdesk-agent pair
+```
+
+For full step-by-step instructions — including **preventing laptop sleep on lid close**, **X11 system-wide service**, **Cloudflare Named Tunnel**, **macOS LaunchAgent**, **Windows Task Scheduler**, and **troubleshooting** — see **[`docs/HOSTING_GUIDE.md`](docs/HOSTING_GUIDE.md)**.
+
+---
+
+## CLI Reference
+
+| Command | Description |
+| :--- | :--- |
+| `pocketdesk-agent --pair-on-start --port 8443` | Start daemon and immediately print a 300s QR/PIN pairing session |
+| `pocketdesk-agent --cloudflare` | Automatically open a `trycloudflare.com` HTTPS tunnel |
+| `pocketdesk-agent --public-url <URL>` | Advertise a permanent HTTPS endpoint (Tailscale / Named Tunnel / VPS) |
+| `pocketdesk-agent pair` | Mint a fresh 120s one-time QR code & PIN on the running agent |
+| `pocketdesk-agent devices` | List paired trusted mobile devices |
+| `pocketdesk-agent revoke <DEVICE_ID>` | Revoke trust for a paired device |
+
+---
+
+## Documentation
+
+- **[`docs/HOSTING_GUIDE.md`](docs/HOSTING_GUIDE.md)** — Complete 24/7 Server & Hosting Guide (Tailscale, Cloudflare Quick/Named Tunnel, Linux Wayland/X11, macOS, Windows, VPS, Troubleshooting, Security Checklist).
+- **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** — Wire protocol, 4-tier QoS multiplexer, HAL backends, and Zero-Trust cryptography specification.
+
+---
+
+<div align="center">
+<sub>Licensed under MIT OR Apache-2.0 · Secrets and keystores are stored outside the repository in the OS user data directory.</sub>
+</div>
