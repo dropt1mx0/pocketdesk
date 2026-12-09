@@ -1,0 +1,17 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PocketDesk
+Comment=Zero-Trust Remote Desktop & Mobile Cockpit (Tailscale + Cloudflare)
+Exec=<POCKETDESK_DIR>/pocketdesk_gui.py
+Icon=<POCKETDESK_DIR>/deploy/linux/pocketdesk-icon.png
+Terminal=false
+Categories=Network;RemoteAccess;
+StartupNotify=true
+StartupWMClass=dev.pocketdesk.ControlCenter
+Actions=Stop;
+
+[Desktop Action Stop]
+Name=Остановить все процессы PocketDesk
+Exec=<POCKETDESK_DIR>/stop-pocketdesk.sh
+Icon=<POCKETDESK_DIR>/deploy/linux/pocketdesk-stop-icon.png

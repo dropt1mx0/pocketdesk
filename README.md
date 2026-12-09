@@ -37,7 +37,26 @@ Most remote-desktop tools either depend on third-party cloud relays, lack a real
   - **Cloudflare Quick Tunnel (`--cloudflare`):** instant HTTPS `*.trycloudflare.com` endpoint with automatic `WebCodecs` H.264 over `WSS` fallback when carrier NAT blocks UDP.
   - **Cloudflare Named Tunnel / Custom VPS (`--public-url`):** permanent HTTPS domain support.
 - **Non-Blocking 4-Tier QoS Multiplexer & System Controls**
-  - `P0` Input > `P1` PTY / Video > `P2` 1 Hz Telemetry (CPU/RAM/thermal/battery) > `P3` 64 KiB SHA-256 verified file chunks. Includes WakeLock (`systemd-inhibit` / `caffeinate` / `SetThreadExecutionState`), volume, lock screen, and Wake-on-LAN.
+  - `P0` Input > `P1` PTY / Video > `P2` 1 Hz Telemetry (CPU/RAM/thermal/battery) > `P3` 64 KiB SHA-256 verified file chunks. Includes WakeLock (`systemd-inhibit` / `caffeinate` / `SetThreadExecutionState`), volume, lock screen, Wake-on-LAN, and one-tap **Stop Agent** (`System` tab).
+- **Linux Desktop Control Center (`GTK4 + Libadwaita`)**
+  - Optional native desktop launcher ([`pocketdesk_gui.py`](pocketdesk_gui.py)) with one-click Start/Stop, live CPU/RAM metrics, Cloudflare/Tailscale/LAN quick links, graphical QR pairing, and a built-in interactive terminal (`journalctl` live logs + shell prompt).
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="72%" valign="top">
+      <strong>Linux Desktop Control Center (GUI + Built-in Terminal)</strong><br/><br/>
+      <img src="docs/screenshots/desktop-control-center.png" alt="PocketDesk Desktop Control Center GUI" width="100%"/>
+    </td>
+    <td width="28%" valign="top">
+      <strong>Mobile Zero-Trust PWA</strong><br/><br/>
+      <img src="docs/screenshots/mobile-cockpit.png" alt="PocketDesk Mobile PWA" width="100%"/>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -135,6 +154,9 @@ systemctl --user enable --now pocketdesk-agent
 
 # 4. Pair your phone
 pocketdesk-agent pair
+
+# 5. (Optional) Install the Linux Desktop Control Center shortcut
+./deploy/linux/install-desktop.sh
 ```
 
 For full step-by-step instructions — including **preventing laptop sleep on lid close**, **X11 system-wide service**, **Cloudflare Named Tunnel**, **macOS LaunchAgent**, **Windows Task Scheduler**, and **troubleshooting** — see **[`docs/HOSTING_GUIDE.md`](docs/HOSTING_GUIDE.md)**.

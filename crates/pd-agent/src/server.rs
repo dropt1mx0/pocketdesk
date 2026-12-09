@@ -679,6 +679,50 @@ async fn handle_control_msg(
                     let _ = mux.p2_control.send(enc).await;
                 }
             }
+            SystemAction::StopAgent { confirm } => {
+                if !confirm {
+                    if let Ok(enc) = WireFrame::ControlJson(ControlMessage::SysResult {
+                        ok: false,
+                        message: "stop agent requires confirm=true".into(),
+                        audit_events: None,
+                    })
+                    .encode()
+                    {
+                        let _ = mux.p2_control.send(enc).await;
+                    }
+                    return;
+                }
+                state
+                    .audit
+                    .record(
+                        "system",
+                        ip_key,
+                        Some(device_id.to_string()),
+                        "ok",
+                        "StopAgent: shutting down PocketDesk agent, capture, and tunnel",
+                    )
+                    .await;
+                if let Ok(enc) = WireFrame::ControlJson(ControlMessage::SysResult {
+                    ok: true,
+                    message: "PocketDesk agent stopping...".into(),
+                    audit_events: None,
+                })
+                .encode()
+                {
+                    let _ = mux.p2_control.send(enc).await;
+                }
+                tokio::spawn(async {
+                    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+                    #[cfg(target_os = "linux")]
+                    {
+                        let _ = tokio::process::Command::new("systemctl")
+                            .args(["--user", "stop", "pocketdesk-agent"])
+                            .status()
+                            .await;
+                    }
+                    std::process::exit(0);
+                });
+            }
             other => {
                 let action_label = match &other {
                     SystemAction::UnlockInject { .. } => "UnlockInject(***)".to_string(),

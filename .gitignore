@@ -20,6 +20,10 @@ control.port
 .pocketdesk/
 data/
 
+# Python bytecode cache
+__pycache__/
+*.pyc
+
 # Environment & OS files
 .env
 .env.*

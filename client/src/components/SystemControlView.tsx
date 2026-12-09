@@ -9,6 +9,7 @@ import {
   Power,
   RotateCw,
   ShieldAlert,
+  Square,
   Sun,
   Thermometer,
   Unlock,
@@ -260,6 +261,20 @@ export const SystemControlView: React.FC<Props> = ({ transport, connected }) => 
             }}
           >
             <Power size={15} /> Off
+          </button>
+          <button
+            className="pd-btn pd-btn-danger"
+            onClick={() => {
+              if (
+                window.confirm(
+                  'Stop PocketDesk agent and all capture/tunnel processes to free laptop CPU?'
+                )
+              ) {
+                sendSys({ StopAgent: { confirm: true } });
+              }
+            }}
+          >
+            <Square size={14} /> Stop Agent
           </button>
         </div>
 

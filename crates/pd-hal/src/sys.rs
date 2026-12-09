@@ -244,6 +244,12 @@ impl SystemController {
                 trigger_shutdown().await?;
                 Ok("shutdown initiated".into())
             }
+            SystemAction::StopAgent { confirm } => {
+                if !*confirm {
+                    anyhow::bail!("stop agent requires confirm=true");
+                }
+                Ok("PocketDesk agent stopping".into())
+            }
             SystemAction::WakeOnLan { mac, broadcast_ip } => {
                 send_wake_on_lan(mac, broadcast_ip.as_deref())?;
                 Ok(format!("Wake-on-LAN magic packet dispatched to {mac}"))

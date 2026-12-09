@@ -200,6 +200,7 @@ pub enum SystemAction {
     SwitchLayout,
     Reboot { confirm: bool },
     Shutdown { confirm: bool },
+    StopAgent { confirm: bool },
     WakeOnLan { mac: String, broadcast_ip: Option<String> },
     GetAuditLog { limit: usize },
 }
